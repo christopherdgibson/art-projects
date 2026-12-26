@@ -2,13 +2,16 @@
   "name": "art-projects",
   "private": true,
   "scripts": {
-    "build": "node -e \"const fs = require('fs'); fs.rmSync('_site', { recursive: true, force: true }); fs.cpSync('src', '_site', { recursive: true });\"",
+    "build:cms": "npx esbuild src/admin/cms.js --bundle --format=iife --outfile=src/admin/cms.bundle.js",
+    "build": "npm run build:cms && node -e \"const fs = require('fs'); fs.rmSync('_site', { recursive: true, force: true }); fs.cpSync('src', '_site', { recursive: true });\"",
     "start": "npx serve _site",
     "dev": "npm run build && npx serve _site",
     "cms:local": "npx decap-server"
   },
   "devDependencies": {
+    "decap-cms-app": "^3.20.0",
     "decap-server": "^3.1.0",
+    "esbuild": "^0.28.2",
     "serve": "^14.2.3"
   }
 }
