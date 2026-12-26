@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Photo fracture font</title>
+<meta content="A font maker that breaks a photograph into pieces and turns every piece into a letter. Upload a picture, choose how many characters you need, then type with the pieces along drawn lines and inside text boxes. Yellow studio look with a paper sheet. Also: photo to font, shape type, lettering and drawing tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffdc26,#1b1b1d);--ink:light-dark(#111,#f6f6f4);--pan:light-dark(#fff,#2a2a2d);--on:light-dark(#111,#ffdc26);--onink:light-dark(#fff,#111);--line:light-dark(#0003,#fff3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Familjen Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,.file{min-height:44px;border:0;border-radius:8px;background:var(--pan);padding:0 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+button[aria-pressed=true],button[aria-selected=true],.file{background:var(--on);color:var(--onink)}
+button:disabled{opacity:.4}
+:focus-visible,.file:focus-within{outline:3px solid #2447ff;outline-offset:2px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--on)}
+label.s{display:block;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+.vh{position:absolute;opacity:0;width:1px;height:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;flex:none}
+h1{font-size:20px;line-height:1.05;margin:0 auto 0 0;font-weight:700}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+main>section{min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+#vP{overflow-y:auto}
+@media(max-width:899px){body[data-v=p] #vT,body[data-v=t] #vP{display:none}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.tabs{display:none!important}}
+</style>
+<header><h1>Photo fracture font</h1>
+<div class="row tabs" role="tablist"><button id="tP" role="tab">Pieces</button><button id="tT" role="tab">Type</button></div>
+<claude-share></claude-share></header>
+<main>
+<style>
+#pic{width:100%;display:block;flex:none;touch-action:manipulation;cursor:pointer}
+#abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;flex:none}
+#abc button{flex-direction:column;padding:4px 2px;height:68px;gap:2px;font-size:14px;line-height:1}
+#abc canvas{width:38px;height:40px}
+#msg{margin:0;flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+</style>
+<section id="vP" aria-label="Pieces">
+<div class="row"><label class="file">Choose a photo<input class="vh" id="file" type="file" accept="image/*"></label>
+<select id="set" aria-label="Characters needed"><option value="AZ">A–Z, 26 pieces</option><option value="AZ9">A–Z and 0–9, 36 pieces</option><option value="AZP">A–Z, 0–9, punctuation, 44</option><option value="ALL">A–Z, a–z, 0–9, punctuation, 70</option><option value="C">Only the characters I type</option></select>
+<input id="cust" hidden aria-label="Characters to make" placeholder="Characters" style="flex:1;min-height:44px;border:0;border-radius:8px;background:var(--pan);padding:0 12px" autocapitalize="off" autocomplete="off"></div>
+<canvas id="pic" role="img" aria-label="The photo broken into lettered pieces"></canvas>
+<div class="row"><p id="msg" role="status">Breaking up the picture…</p><button id="swap" hidden>Swap piece</button></div>
+<div class="two"><label class="s">Follow the photo ↔ even sizes<input id="even" type="range" min="0" max="100" value="45"></label>
+<label class="s">Curved ↔ cut edges<input id="cut" type="range" min="0" max="100" value="15"></label></div>
+<div class="row" role="group" aria-label="Which piece becomes which letter"><button data-as="match">Closest to letter</button><button data-as="order">In order</button><button data-as="mix">Shuffle</button></div>
+<div id="abc"></div>
+<div class="row exp"><button id="xF">Save font (.otf)</button></div>
+</section>
+<style>
+#stage{flex:1;min-height:220px;position:relative}
+#sheet{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:8px}
+#acts{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;gap:6px}
+#acts button{width:44px;padding:0;box-shadow:0 1px 4px #0005}
+#acts svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#text{width:100%;height:48px;resize:none;border:0;border-radius:8px;background:var(--pan);padding:12px}
+#sw{display:flex;gap:6px;overflow-x:auto;padding:3px}
+#sw button,#sw label{flex:none;width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--line);overflow:hidden}
+#sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;background:var(--c)}
+#sw button{background:var(--c)}
+#vT .row{flex-wrap:nowrap}
+#vT .exp{overflow-x:auto}#vT .row>button,#vT .row>select{flex:none}
+</style>
+<section id="vT" aria-label="Type">
+<div id="tools" role="group" aria-label="Tool"><button data-t="move">Move</button><button data-t="draw">Draw</button><button data-t="straight">Line</button><button data-t="box">Box</button></div>
+<div id="stage"><canvas id="sheet" aria-label="Sheet to type and draw on"></canvas><div id="acts">
+<button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/></svg></button>
+<button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 000 10h3"/></svg></button>
+<button id="dup" aria-label="Duplicate"><svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg></button>
+<button id="del" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div></div>
+<textarea id="text" aria-label="Text" placeholder="Type here" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+<div class="two"><label class="s">Size<input id="size" type="range" min="20" max="600"></label><label class="s">Spacing<input id="track" type="range" min="-300" max="600"></label>
+<label class="s">Line height<input id="lead" type="range" min="50" max="220"></label><label class="s">Tumble<input id="tum" type="range" min="0" max="100"></label></div>
+<div class="row"><button id="rep">Repeat</button><select id="what" aria-label="Colour applies to"><option value="ink">Letters</option><option value="paper">Paper</option></select><div id="sw"></div></div>
+<div class="row exp"><button id="xP">Save picture</button><button id="xS">Save SVG</button><button id="fit">Fit view</button><button id="new">Clear sheet</button></div>
+</section></main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='fracture1',W=1000,H=1414;
+const P=".,!?-'&:",AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',SETS={AZ,AZ9:AZ+'0123456789',AZP:AZ+'0123456789'+P,ALL:AZ+AZ.toLowerCase()+'0123456789'+P};
+let S={set:'AZ',cust:'HELLO',even:45,cut:15,as:'match',seed:1,map:null,photo:null,paper:'#ffffff',objs:null,def:{text:'type with the pieces',size:110,track:0,lead:100,tum:0,rep:true,ink:'photo'}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o}}catch(e){}
+let saveT;const flush=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,photo:null,map:null}))}catch(e){}}};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(flush,400)};
+addEventListener('pagehide',flush);
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const rnd=s=>{s=Math.imul(s^s>>>15,s|1);s^=s+Math.imul(s^s>>>7,s|61);return((s^s>>>14)>>>0)/4294967296};
+const say=t=>$('msg').textContent=t;
+const chars=()=>S.set==='C'?[...new Set([...S.cust.replace(/\s/g,'')])].slice(0,120):[...SETS[S.set]];
+
+// ---------- picture
+let photo;
+function sample(){ // a still life drawn in code, used until a photo is chosen
+ const c=mk(1200,900),x=c.getContext('2d'),g=(a,b,p,q,r,s)=>{const l=x.createLinearGradient(p,q,r,s);l.addColorStop(0,a);l.addColorStop(1,b);return l};
+ const f=(d,s)=>{x.fillStyle=s;x.fill(new Path2D(d))};
+ f('M0 0H1200V900H0z',g('#2c6e8f','#7fb6b4',0,0,900,600));
+ f('M120 0H470L560 610H60z','#a9d2c6');f('M150 0H285L262 300H128z','#e9f2d8');f('M310 0H440L478 300H292z','#f6e7b4');f('M125 330H290L282 610H82z','#cfe3c2');
+ f('M860 0Q820 260 930 610H1200V0z',g('#b23a48','#6d1f38',850,0,1200,400));f('M960 0Q920 300 1010 610H1070Q1000 280 1040 0z','#d9606a');
+ f('M0 600Q600 560 1200 610V900H0z',g('#e8b04a','#b8641f',0,600,1000,900));f('M0 760Q420 690 700 900H0z','#f3d38a');
+ f('M420 800Q700 850 1010 770Q800 690 470 730z','#7b3f1d');
+ f('M560 250Q540 330 500 400Q430 520 480 660Q520 770 640 770Q770 770 790 650Q810 520 740 410Q700 340 700 250z',g('#f4f1e6','#6f7f96',470,400,800,600));
+ f('M690 250Q700 340 740 410Q810 520 790 650Q770 770 640 770Q740 700 720 560Q700 430 650 380Q640 310 650 250z','#46536f');
+ f('M545 235H715V268H545z','#fffdf2');f('M488 500Q620 560 772 490L786 560Q640 620 478 570z','#1f4fa3');
+ f('M620 240Q560 120 430 90Q470 210 600 245z','#2e7d4a');f('M640 240Q660 80 800 30Q800 180 660 245z','#4fa35a');f('M630 240Q600 90 640 10Q700 100 650 240z','#1d5938');
+ f('M300 600Q340 560 360 610Q440 640 430 740Q410 850 300 845Q190 840 190 730Q195 640 300 600z',g('#f2d544','#a88b14',200,620,430,840));f('M225 700Q240 640 290 640Q280 700 240 760z','#fff3a6');
+ f('M330 600Q330 550 365 520L378 530Q350 560 348 605z','#53331a');
+ f('M900 650Q1000 600 1070 680Q1110 780 1020 835Q900 860 860 770Q845 690 900 650z',g('#ef5a2f','#8f1d1d',870,650,1080,830));f('M895 700Q920 665 960 670Q930 710 905 750z','#ffb08c');f('M1040 640Q1110 560 1160 620Q1120 670 1040 650z','#3c8a4e');
+ return c}
+const shrink=(im,w,h,m)=>{const k=Math.min(1,m/Math.max(w,h)),c=mk(w*k,h*k),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c};
+const loadImg=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
+
+// ---------- break the picture into exactly N joined regions
+let seg; // {w,h,lab,n}
+function small(){const k=400/Math.max(photo.width,photo.height),w=Math.max(16,Math.round(photo.width*k)),h=Math.max(16,Math.round(photo.height*k));
+ const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(photo,0,0,w,h);const d=x.getImageData(0,0,w,h).data,L=new Float32Array(w*h*3);
+ const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},q=t=>t>.008856?Math.cbrt(t):7.787*t+.1379;
+ for(let i=0;i<w*h;i++){const r=f(d[i*4]),g=f(d[i*4+1]),b=f(d[i*4+2]),X=q((.4124*r+.3576*g+.1805*b)/.9505),Y=q(.2126*r+.7152*g+.0722*b),Z=q((.0193*r+.1192*g+.9505*b)/1.089);L[i*3]=116*Y-16;L[i*3+1]=500*(X-Y);L[i*3+2]=200*(Y-Z)}
+ return{w,h,L}}
+function fracture(N){
+ const {w,h,L}=small(),n=w*h,st=Math.max(4,Math.min(8,Math.sqrt(n/(N*12)))),C=[];
+ for(let y=st/2;y<h;y+=st)for(let x=st/2;x<w;x+=st){const i=(y|0)*w+(x|0);C.push([L[i*3],L[i*3+1],L[i*3+2],x,y])}
+ const lab=new Int32Array(n),D=new Float32Array(n),m2=(9/st)**2;
+ for(let it=0;it<5;it++){D.fill(1e9);
+  C.forEach((c,k)=>{const x0=Math.max(0,c[3]-st|0),x1=Math.min(w-1,c[3]+st|0),y0=Math.max(0,c[4]-st|0),y1=Math.min(h-1,c[4]+st|0);
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x,a=L[i*3]-c[0],b=L[i*3+1]-c[1],e=L[i*3+2]-c[2],d=a*a+b*b+e*e+m2*((x-c[3])**2+(y-c[4])**2);if(d<D[i]){D[i]=d;lab[i]=k}}});
+  const s=C.map(()=>[0,0,0,0,0,0]);for(let i=0;i<n;i++){const q=s[lab[i]];q[0]+=L[i*3];q[1]+=L[i*3+1];q[2]+=L[i*3+2];q[3]+=i%w;q[4]+=i/w|0;q[5]++}
+  s.forEach((q,k)=>{if(q[5])C[k]=q.slice(0,5).map(v=>v/q[5])})}
+ // joined components become nodes
+ const id=new Int32Array(n).fill(-1),R=[],stack=[];
+ for(let i=0;i<n;i++)if(id[i]<0){const k=R.length,r={n:0,c:[0,0,0],p:0,e:new Map,v:0};R.push(r);id[i]=k;stack.push(i);
+  while(stack.length){const j=stack.pop(),x=j%w;r.n++;for(let q=0;q<3;q++)r.c[q]+=L[j*3+q];
+   for(const t of[x?j-1:-1,x<w-1?j+1:-1,j-w,j+w])if(t>=0&&t<n&&id[t]<0&&lab[t]===lab[j]){id[t]=k;stack.push(t)}}}
+ const link=(a,b)=>{if(a!==b){R[a].e.set(b,(R[a].e.get(b)||0)+1);R[b].e.set(a,(R[b].e.get(a)||0)+1);R[a].p++;R[b].p++}};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(x<w-1)link(id[i],id[i+1]);if(y<h-1)link(id[i],id[i+w])}
+ const c0=3*Math.pow(700,S.even/100),hp=[];
+ const cost=(a,b)=>{const A=R[a],B=R[b];let d=c0;for(let q=0;q<3;q++)d+=(A.c[q]/A.n-B.c[q]/B.n)**2;return A.n*B.n/(A.n+B.n)*d*Math.sqrt(Math.min(A.p,B.p)/A.e.get(b))};
+ const push=(a,b)=>{const o=[cost(a,b),a,b,R[a].v,R[b].v];let i=hp.push(o)-1;while(i){const p=i-1>>1;if(hp[p][0]<=o[0])break;hp[i]=hp[p];i=p}hp[i]=o};
+ const pop=()=>{const t=hp[0],o=hp.pop();if(hp.length){let i=0;for(;;){let c=2*i+1;if(c>=hp.length)break;if(c+1<hp.length&&hp[c+1][0]<hp[c][0])c++;if(hp[c][0]>=o[0])break;hp[i]=hp[c];i=c}hp[i]=o}return t};
+ R.forEach((r,a)=>r.e.forEach((_,b)=>a<b&&push(a,b)));
+ const to=R.map((_,i)=>i);let left=R.length;
+ while(left>N&&hp.length){const[,a,b,va,vb]=pop(),A=R[a],B=R[b];if(A.v!==va||B.v!==vb)continue;
+  const sh=A.e.get(b);A.n+=B.n;for(let q=0;q<3;q++)A.c[q]+=B.c[q];A.p+=B.p-2*sh;A.v++;B.v=-1;to[b]=a;left--;A.e.delete(b);
+  B.e.forEach((s,t)=>{if(t!==a){R[t].e.delete(b);const z=(A.e.get(t)||0)+s;A.e.set(t,z);R[t].e.set(a,z)}});A.e.forEach((_,t)=>push(a,t))}
+ const root=i=>{while(to[i]!==i)i=to[i];return i},num=new Map,out=new Int32Array(n);
+ for(let i=0;i<n;i++){const r=root(id[i]);if(!num.has(r))num.set(r,num.size);out[i]=num.get(r)}
+ return{w,h,lab:out,n:num.size}}
+
+// ---------- outline of one region, as curves
+function outline(k,b){
+ const pad=4,w=b.x1-b.x0+1+pad*2,h=b.y1-b.y0+1+pad*2;let F=new Float32Array(w*h);
+ for(let y=b.y0;y<=b.y1;y++)for(let x=b.x0;x<=b.x1;x++)if(seg.lab[y*seg.w+x]===k)F[(y-b.y0+pad)*w+x-b.x0+pad]=1;
+ const raw=F;
+ for(let p=0;p<2;p++){const G=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;G[i]=(F[i]*4+(F[i-1]+F[i+1]+F[i-w]+F[i+w])*2+F[i-w-1]+F[i-w+1]+F[i+w-1]+F[i+w+1])/16}F=G}
+ let c=trace(F,w,h);if(!c.length)c=trace(raw,w,h);
+ c.forEach(q=>q.forEach(p=>{p[0]+=b.x0-pad+.5;p[1]+=b.y0-pad+.5}));return c}
+function trace(F,w,h){
+ const nx=new Map,pt=e=>{const i=e>>1,x=i%w,y=i/w|0,j=e&1?i+w:i+1,t=(.5-F[i])/(F[j]-F[i]);return e&1?[x,y+t]:[x+t,y]};
+ for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const i=y*w+x,v=[F[i]>=.5,F[i+1]>=.5,F[i+w+1]>=.5,F[i+w]>=.5];if(v[0]===v[1]&&v[1]===v[2]&&v[2]===v[3])continue;
+  const E=[i*2,(i+1)*2+1,(i+w)*2,i*2+1];
+  for(let q=0;q<4;q++)if(v[q]&&!v[(q+1)%4])for(let r=1;r<4;r++){const z=(q+r)%4;if(!v[z]&&v[(z+1)%4]){nx.set(E[q],E[z]);break}}}
+ const out=[];while(nx.size){const s=nx.keys().next().value,c=[];let e=s;do{c.push(pt(e));const t=nx.get(e);nx.delete(e);e=t}while(e!==s&&e!==undefined);
+  let a=0;c.forEach((p,i)=>{const q=c[(i+1)%c.length];a+=p[0]*q[1]-q[0]*p[1]});if(Math.abs(a)>12)out.push(c)}
+ return out}
+function rdp(p,e){const keep=new Uint8Array(p.length),st=[[0,p.length-1]];keep[0]=keep[p.length-1]=1;
+ while(st.length){const[a,b]=st.pop(),A=p[a],B=p[b],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy);let m=0,mi=0;
+  for(let i=a+1;i<b;i++){const q=p[i],d=l?Math.abs(dy*(q[0]-A[0])-dx*(q[1]-A[1]))/l:Math.hypot(q[0]-A[0],q[1]-A[1]);if(d>m){m=d;mi=i}}
+  if(m>e){keep[mi]=1;st.push([a,mi],[mi,b])}}return p.filter((_,i)=>keep[i])}
+function toPath(cs,tx){ // tx maps photo pixels to font units
+ const eps=.45+(S.cut/100)**1.5*7,hard=S.cut>35,f=v=>Math.round(v*10)/10;
+ return cs.map(c=>{let far=0,fd=0;c.forEach((p,i)=>{const d=Math.hypot(p[0]-c[0][0],p[1]-c[0][1]);if(d>fd){fd=d;far=i}});
+  let p=[...rdp(c.slice(0,far+1),eps).slice(0,-1),...rdp([...c.slice(far),c[0]],eps).slice(0,-1)];if(p.length<3)p=[c[0],c[c.length/3|0],c[c.length*2/3|0]];p=p.map(tx);const n=p.length;
+  if(hard)return'M'+p.map(q=>f(q[0])+' '+f(q[1])).join('L')+'Z';
+  const mid=(a,b)=>f((a[0]+b[0])/2)+' '+f((a[1]+b[1])/2);let d='M'+mid(p[n-1],p[0]);
+  p.forEach((q,i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n],t=Math.abs(Math.atan2((q[0]-a[0])*(b[1]-q[1])-(q[1]-a[1])*(b[0]-q[0]),(q[0]-a[0])*(b[0]-q[0])+(q[1]-a[1])*(b[1]-q[1])));
+   d+=t>1.1?'L'+f(q[0])+' '+f(q[1])+'L'+mid(q,b):'Q'+f(q[0])+' '+f(q[1])+' '+mid(q,b)});return d+'Z'}).join('')}
+
+// ---------- which piece is which letter
+const zone=c=>'.,'.includes(c)?[-150,c===','?60:0]:c==="'"?[-720,-480]:c==='-'?[-400,-240]:c===':'?[-480,0]:'gpqy'.includes(c)?[-500,210]:'acemnorsuvwxz'.includes(c)?[-500,0]:c==='j'?[-700,210]:[-720,0];
+let pieces=[],font={},refs={};
+const G=20;
+function ref(c){if(refs[c])return refs[c];const v=mk(120,140),x=v.getContext('2d',{willReadFrequently:true});x.font='900 90px Arial,Helvetica,sans-serif';x.fillText(c,12,100);
+ const d=x.getImageData(0,0,120,140).data;let a=120,b=0,t=140,u=0;for(let y=0;y<140;y++)for(let q=0;q<120;q++)if(d[(y*120+q)*4+3]>127){a=Math.min(a,q);b=Math.max(b,q);t=Math.min(t,y);u=Math.max(u,y)}
+ if(b<a){a=t=0;b=u=10}
+ const o=new Uint8Array(G*G);for(let y=0;y<G;y++)for(let q=0;q<G;q++)o[y*G+q]=d[(Math.min(139,t+(y+.5)*(u-t+1)/G|0)*120+(a+(q+.5)*(b-a+1)/G|0))*4+3]>127;
+ return refs[c]={o,r:Math.log((b-a+1)/(u-t+1))}}
+function assign(cs){const n=pieces.length,m=[...Array(n).keys()];
+ if(S.as==='mix'){for(let i=n-1;i>0;i--){const j=rnd(S.seed*7919+i*31)*(i+1)|0;[m[i],m[j]]=[m[j],m[i]]}return m}
+ if(S.as==='order')return m.sort((a,b)=>{const A=pieces[a],B=pieces[b],q=seg.h/6;return(A.cy/q|0)-(B.cy/q|0)||A.cx-B.cx});
+ const cost=cs.map(c=>{const r=ref(c);return pieces.map(p=>{let i=0,u=0;for(let k=0;k<G*G;k++){i+=r.o[k]&p.o[k];u+=r.o[k]|p.o[k]}return 1-i/u+.35*Math.min(2,Math.abs(r.r-p.r))})});
+ const N=cs.length,u=Array(N+1).fill(0),v=Array(N+1).fill(0),p=Array(N+1).fill(0),way=Array(N+1).fill(0); // Hungarian
+ for(let i=1;i<=N;i++){p[0]=i;let j0=0;const mn=Array(N+1).fill(1e9),us=Array(N+1).fill(false);
+  do{us[j0]=true;const i0=p[j0];let d=1e9,j1=0;for(let j=1;j<=N;j++)if(!us[j]){const c=cost[i0-1][j-1]-u[i0]-v[j];if(c<mn[j]){mn[j]=c;way[j]=j0}if(mn[j]<d){d=mn[j];j1=j}}
+   for(let j=0;j<=N;j++)if(us[j]){u[p[j]]+=d;v[j]-=d}else mn[j]-=d;j0=j1}while(p[j0]);
+  do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0)}
+ for(let j=1;j<=N;j++)m[p[j]-1]=j-1;return m}
+function analyse(){
+ pieces=Array.from({length:seg.n},()=>({x0:1e9,y0:1e9,x1:0,y1:0,n:0,cx:0,cy:0}));
+ seg.lab.forEach((k,i)=>{const p=pieces[k],x=i%seg.w,y=i/seg.w|0;p.n++;p.cx+=x;p.cy+=y;p.x0=Math.min(p.x0,x);p.x1=Math.max(p.x1,x);p.y0=Math.min(p.y0,y);p.y1=Math.max(p.y1,y)});
+ pieces.forEach((p,k)=>{p.cx/=p.n;p.cy/=p.n;const w=p.x1-p.x0+1,h=p.y1-p.y0+1;p.r=Math.log(w/h);p.o=new Uint8Array(G*G);
+  for(let y=0;y<G;y++)for(let x=0;x<G;x++)p.o[y*G+x]=seg.lab[(p.y0+((y+.5)*h/G|0))*seg.w+p.x0+((x+.5)*w/G|0)]===k;
+  p.cs=outline(k,p);let b=1e9,best=-1; // label goes at the thickest spot
+  for(let y=p.y0;y<=p.y1;y+=3)for(let x=p.x0;x<=p.x1;x+=3)if(seg.lab[y*seg.w+x]===k){let r=1;while(r<40&&[[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,r*.7],[r*.7,-r*.7],[-r*.7,-r*.7]].every(([a,c])=>{const X=x+a|0,Y=y+c|0;return X>=0&&Y>=0&&X<seg.w&&Y<seg.h&&seg.lab[Y*seg.w+X]===k}))r++;if(r>best){best=r;p.lx=x;p.ly=y;p.lr=r}}})}
+function build(){const cs=chars();font={};
+ cs.forEach((c,i)=>{const p=pieces[S.map[i]];if(!p)return;let a=1e9,b=1e9,q=-1e9,r=-1e9;p.cs.forEach(o=>o.forEach(([x,y])=>{a=Math.min(a,x);q=Math.max(q,x);b=Math.min(b,y);r=Math.max(r,y)}));
+  if(q<=a){a=p.x0;q=p.x1+1;b=p.y0;r=p.y1+1}
+  const[t,z]=zone(c),k=Math.min((z-t)/(r-b),Math.max(300,(z-t)*1.35)/(q-a)),h=(r-b)*k,y0=c==='-'?(t+z)/2-h/2:c==="'"?t:z-h,w=(q-a)*k;
+  const d=toPath(p.cs,([x,y])=>[(x-a)*k,(y-b)*k+y0]),path=new Path2D(d),ps=photo.width/seg.w,u=Math.min(1,k?ps/k*1.3:1,.45),sp=mk(w*u+4,h*u+4),x=sp.getContext('2d');
+  x.translate(2,2);x.scale(u,u);x.translate(0,-y0);x.save();x.clip(path);x.translate(-a*k,-b*k+y0);x.scale(k/ps,k/ps);x.imageSmoothingQuality='high';x.drawImage(photo,0,0);x.restore();
+  font[c]={d,path,w,y0,sp,u,piece:S.map[i],pic:[-a*k,-b*k+y0,k]}});
+ drawPic();drawAbc();draw()}
+const glyph=c=>{if(font[c])return font[c];const l=c.toLowerCase(),u=c.toUpperCase();if(font[u])return font[u];if(font[l])return font[l];const b=c.normalize('NFD')[0];return b!==c?glyph(b):null};
+let busy=0;
+function make(keep){const my=++busy;say('Breaking up the picture…');setTimeout(()=>{if(my!==busy)return;const cs=chars();if(!cs.length){say('Type the characters you want pieces for.');return}
+  seg=fracture(cs.length);analyse();if(!keep||S.map?.length!==cs.length)S.map=assign(cs);sel=null;swapping=false;build();hint();save()},30)}
+
+// ---------- pieces view
+let sel=null,swapping=false;
+const css=n=>getComputedStyle(document.body).getPropertyValue(n);
+function hint(){const n=chars().length;$('swap').hidden=!sel;$('swap').setAttribute('aria-pressed',swapping);say(swapping?`Now tap the piece or letter to trade with ${sel}.`:sel?`This piece is ${sel}.`:`${n} pieces, ${n} characters.${S.photo?'':' This is a sample picture.'} Tap a piece to change its letter.`)}
+function drawPic(){const c=$('pic'),vw=c.clientWidth||360,r=Math.min(3,devicePixelRatio||1),k=vw/seg.w,maxH=Math.max(240,innerHeight*.52);let kk=k;if(seg.h*k>maxH)kk=maxH/seg.h;
+ c.width=vw*r;c.height=seg.h*kk*r;c.style.height=seg.h*kk+'px';const x=c.getContext('2d'),ox=(vw-seg.w*kk)/2;c._t={kk,ox};x.scale(r,r);x.translate(ox,0);x.scale(kk,kk);const ps=photo.width/seg.w;
+ const cs=chars();cs.forEach((ch,i)=>{const p=pieces[S.map[i]],g=font[ch];if(!g)return;const[a,b,s]=g.pic;x.save();x.translate(p.cx,p.cy);x.scale(.955,.955);x.translate(-p.cx,-p.cy);x.save();x.scale(1/s,1/s);x.translate(-a,-b);
+  if(ch===sel){x.lineWidth=9*s/kk;x.strokeStyle='#2447ff';x.lineJoin='round';x.stroke(g.path)}
+  x.clip(g.path);x.translate(a,b);x.scale(s,s);x.drawImage(photo,0,0,seg.w,seg.h);if(sel&&ch!==sel){x.fillStyle='#0006';x.fillRect(0,0,seg.w,seg.h)}x.restore();x.restore()});
+ x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ cs.forEach((ch,i)=>{const p=pieces[S.map[i]];if(!p)return;const f=Math.max(13,Math.min(30,p.lr*kk*1.1))/kk;x.font=`700 ${f}px "Familjen Grotesk",sans-serif`;x.lineWidth=f*.22;x.strokeStyle='#000b';x.strokeText(ch,p.lx,p.ly);x.fillStyle='#fff';x.fillText(ch,p.lx,p.ly)})}
+function drawAbc(){const box=$('abc');box.textContent='';chars().forEach(ch=>{const g=font[ch];if(!g)return;const b=document.createElement('button'),c=mk(114,120),x=c.getContext('2d'),h=g.sp.height,k=Math.min(110/g.sp.width,116/h);
+  x.drawImage(g.sp,(114-g.sp.width*k)/2,(120-h*k)/2,g.sp.width*k,h*k);b.append(c,ch);b.setAttribute('aria-pressed',ch===sel);b.onclick=()=>pick(ch);box.append(b)})}
+function pick(ch){if(swapping&&sel&&ch!==sel){const cs=chars(),i=cs.indexOf(sel),j=cs.indexOf(ch);[S.map[i],S.map[j]]=[S.map[j],S.map[i]];swapping=false;sel=ch;build();save()}else{sel=ch===sel?null:ch;swapping=false;drawPic();[...$('abc').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===sel))}hint()}
+$('pic').onclick=e=>{if(!seg)return;const b=$('pic').getBoundingClientRect(),t=$('pic')._t,x=(e.clientX-b.left-t.ox)/t.kk|0,y=(e.clientY-b.top)/t.kk|0;if(x<0||y<0||x>=seg.w||y>=seg.h)return;const c=chars()[S.map.indexOf(seg.lab[y*seg.w+x])];if(c)pick(c)};
+$('swap').onclick=()=>{swapping=!swapping;hint()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const i=await loadImg(u);photo=shrink(i,i.naturalWidth,i.naturalHeight,1400);S.photo=shrink(photo,photo.width,photo.height,1100).toDataURL('image/jpeg',.82);make()}catch(e){say('That file could not be opened as a picture. Try a JPEG or PNG.')}URL.revokeObjectURL(u);e.target.value=''};
+const marks=()=>{document.querySelectorAll('[data-as]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.as===S.as));$('cust').hidden=S.set!=='C'};
+$('set').value=S.set;$('cust').value=S.cust;$('even').value=S.even;$('cut').value=S.cut;marks();
+$('set').onchange=e=>{S.set=e.target.value;marks();make()};
+let ct;$('cust').oninput=e=>{S.cust=e.target.value;clearTimeout(ct);ct=setTimeout(make,500)};
+$('even').onchange=e=>{S.even=+e.target.value;make()};
+$('cut').oninput=e=>{S.cut=+e.target.value;if(seg&&S.map)build();save()};
+document.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{S.as=b.dataset.as;if(S.as==='mix')S.seed++;marks();if(!seg)return;S.map=assign(chars());build();save()});
+
+// ---------- sheet
+if(!S.objs){const wave=[],sp=[];for(let i=0;i<=60;i++)wave.push([40+i*15.4,215+Math.sin(i/9.5)*95]);for(let i=0;i<=150;i++){const a=i/150*Math.PI*5-1.2,r=390-i*2.05;sp.push([500+Math.cos(a)*r,905+Math.sin(a)*r])}
+ S.objs=[{type:'line',pts:wave,text:'photograph',size:215,track:-40,lead:100,tum:0,rep:false,ink:'photo'},{type:'line',pts:sp,text:'a picture falls apart into an alphabet',size:112,track:0,lead:100,tum:0,rep:true,ink:'photo'}]}
+let tool='draw',cur=-1,view={x:0,y:0,k:1},hist=[],fut=[],last=JSON.stringify([S.objs,S.paper]);
+const commit=()=>{const j=JSON.stringify([S.objs,S.paper]);if(j!==last){hist.push(last);if(hist.length>60)hist.shift();fut=[];last=j;save()}ui()};
+const time=(a,b)=>{if(!a.length)return;b.push(last);last=a.pop();[S.objs,S.paper]=JSON.parse(last);cur=-1;save();ui();draw()};
+const O=()=>S.objs[cur]||S.def;
+function place(o){ // every letter's position: {g,x,y,a,k}
+ const k=o.size/1000,tr=o.track*k,B=45*k,out=[],t=o.text.replace(/\r/g,'');if(!t.trim())return out;
+ const adv=c=>{const g=glyph(c);return(g?g.w*k+B:300*k)+tr};let n=0;
+ const put=(c,x,y,a)=>{const g=glyph(c);if(g){const r=o.tum/100,q=n*17+c.charCodeAt(0);out.push({g,x,y,a:a+(rnd(q+3)-.5)*2.6*r,k:k*(1+(rnd(q+9)-.5)*.7*r),dy:(rnd(q+5)-.5)*.5*r*o.size})}n++};
+ if(o.type==='line'){const p=o.pts,L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const len=L[L.length-1];if(len<2)return out;let j=1;
+  const at=s=>{while(j<p.length-1&&L[j]<s)j++;while(j>1&&L[j-1]>s)j--;const d=(L[j]-L[j-1])||1,f=(s-L[j-1])/d;return[p[j-1][0]+(p[j][0]-p[j-1][0])*f,p[j-1][1]+(p[j][1]-p[j-1][1])*f]};
+  const s=[...t.replace(/\n/g,' ')+(o.rep?' ':'')];let d=0;
+  for(let i=0;i<(o.rep?3000:s.length);i++){const c=s[i%s.length],w=Math.max(2,adv(c));if(o.rep&&d+w>len+B)break;const a=at(d),b=at(d+w);put(c,(a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(b[1]-a[1],b[0]-a[0]));d+=w}
+ }else{const lh=o.size*.8*o.lead/100;let x=0,y=o.size*.74;const nl=()=>{x=0;y+=lh},word=w=>{const ws=w.map(adv),tot=ws.reduce((a,b)=>a+b,0);if(x&&x+tot>o.w+B)nl();w.forEach((c,i)=>{if(x&&x+ws[i]>o.w+B)nl();if(!o.rep||y<=o.h+2)put(c,o.x+x+ws[i]/2,o.y+y,0);x+=Math.max(2,ws[i])})};
+  let g=0;do{t.split('\n').forEach((l,i)=>{if(i)nl();l.split(' ').forEach((w,q)=>{if(q&&x)x+=adv(' ');if(w)word([...w])})});if(x)x+=adv(' ')}while(o.rep&&y<=o.h&&out.length<3000&&++g<800)}
+ return out}
+function paint(x,o){place(o).forEach(p=>{const g=p.g;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.translate(-g.w*p.k/2,p.dy);x.scale(p.k,p.k);
+  if(o.ink==='photo'){x.translate(0,g.y0);x.scale(1/g.u,1/g.u);x.drawImage(g.sp,-2,-2)}else{x.fillStyle=o.ink;x.fill(g.path,'nonzero')}x.restore()})}
+const bbox=o=>{if(o.type==='box')return[o.x,o.y,o.w,o.h];const X=o.pts.map(p=>p[0]),Y=o.pts.map(p=>p[1]),a=Math.min(...X),b=Math.min(...Y);return[a,b,Math.max(...X)-a,Math.max(...Y)-b]};
+let raf;const draw=()=>{raf||=requestAnimationFrame(()=>{raf=0;render()})};
+const base=()=>{const c=$('sheet');return Math.min(c.clientWidth/W,c.clientHeight/H)};
+const mat=()=>{const c=$('sheet'),k=base()*view.k;return[k,(c.clientWidth-W*k)/2+view.x,(c.clientHeight-H*k)/2+view.y]};
+function render(){const c=$('sheet'),r=Math.min(3,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w||!seg)return;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+ const x=c.getContext('2d'),[k,ox,oy]=mat();x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.translate(ox,oy);x.scale(k,k);x.save();x.beginPath();x.rect(0,0,W,H);x.fillStyle=S.paper;x.fill();x.clip();x.imageSmoothingQuality='high';
+ S.objs.forEach(o=>paint(x,o));x.restore();const o=S.objs[cur];
+ if(o){x.strokeStyle='#2447ff';x.lineWidth=1.5/k;x.setLineDash([6/k,5/k]);x.beginPath();if(o.type==='line')o.pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));else x.rect(o.x,o.y,o.w,o.h);x.stroke();x.setLineDash([]);
+  if(tool==='move'){const b=bbox(o);x.beginPath();x.arc(b[0]+b[2],b[1]+b[3],9/k,0,7);x.fillStyle='#2447ff';x.fill();x.lineWidth=2/k;x.strokeStyle='#fff';x.stroke()}}}
+const hit=(o,x,y)=>{if(o.type==='box')return x>o.x&&y>o.y&&x<o.x+o.w&&y<o.y+o.h;const m=Math.max(22,o.size*.4);return o.pts.some((p,i)=>{const q=o.pts[i+1]||p,dx=q[0]-p[0],dy=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*dx+(y-p[1])*dy)/(dx*dx+dy*dy||1))),nx=p[0]+dx*t-x,l=Math.hypot(dx,dy)||1,ny=p[1]+dy*t-y;return Math.hypot(nx+dy/l*m*.8,ny-dx/l*m*.8)<m||Math.hypot(nx,ny)<20})};
+const pts=new Map;let act=null,pin=null,tapT=0;const sh=$('sheet');
+const loc=e=>{const b=sh.getBoundingClientRect(),[k,ox,oy]=mat();return[(e.clientX-b.left-ox)/k,(e.clientY-b.top-oy)/k]};
+const two=()=>{const[a,b]=[...pts.values()],r=sh.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2-r.left-r.width/2,y:(a[1]+b[1])/2-r.top-r.height/2}};
+sh.onpointerdown=e=>{e.preventDefault();$('text').blur();try{sh.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){if(act?.made)S.objs.pop();else if(act?.orig)S.objs[cur]=JSON.parse(act.orig);if(act?.made)cur=-1;act=null;pin={...two(),v:{...view}};draw();return}if(pts.size>2)return;
+ const[x,y]=loc(e);
+ if(tool==='move'){const o=S.objs[cur],k=mat()[0];if(o){const b=bbox(o);if(Math.hypot(b[0]+b[2]-x,b[1]+b[3]-y)<24/k){act={m:'size',b,orig:JSON.stringify(o)};return}}
+  let f=-1;for(let i=S.objs.length-1;i>=0;i--)if(hit(S.objs[i],x,y)){f=i;break}
+  if(f>=0&&f===cur&&Date.now()-tapT<350){act=null;$('text').focus();return}tapT=Date.now();cur=f;act=f<0?{m:'pan',x:e.clientX,y:e.clientY,v:{...view}}:{m:'move',x,y,orig:JSON.stringify(S.objs[f])};ui();draw();return}
+ const s={...S.def};S.objs.push(tool==='box'?{type:'box',x,y,w:1,h:1,...s}:{type:'line',pts:[[x,y]],...s});cur=S.objs.length-1;act={m:tool,x,y,made:true}};
+sh.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pin&&pts.size===2){const t=two(),k=Math.max(.5,Math.min(8,pin.v.k*t.d/pin.d)),f=k/pin.v.k;view={k,x:t.x-(pin.x-pin.v.x)*f,y:t.y-(pin.y-pin.v.y)*f};draw();return}
+ if(!act)return;const[x,y]=loc(e),o=S.objs[cur];
+ if(act.m==='pan')view={...act.v,x:act.v.x+e.clientX-act.x,y:act.v.y+e.clientY-act.y};
+ else if(act.m==='draw'){const l=o.pts[o.pts.length-1],d=Math.hypot(x-l[0],y-l[1]);if(d>5)o.pts.push([l[0]+(x-l[0])*.7,l[1]+(y-l[1])*.7])}
+ else if(act.m==='straight')o.pts=[[act.x,act.y],[x,y]];
+ else if(act.m==='box'){o.x=Math.min(x,act.x);o.y=Math.min(y,act.y);o.w=Math.abs(x-act.x);o.h=Math.abs(y-act.y)}
+ else{const q=JSON.parse(act.orig);if(act.m==='move'){const dx=x-act.x,dy=y-act.y;if(q.type==='box'){q.x+=dx;q.y+=dy}else q.pts.forEach(p=>{p[0]+=dx;p[1]+=dy})}
+  else if(q.type==='box'){q.w=Math.max(30,x-q.x);q.h=Math.max(30,y-q.y)}else{const[a,b,w,h]=act.b,f=Math.max(.1,Math.hypot(Math.max(0,x-a),Math.max(0,y-b))/(Math.hypot(w,h)||1));q.pts.forEach(p=>{p[0]=a+(p[0]-a)*f;p[1]=b+(p[1]-b)*f});q.size=Math.max(10,q.size*f)}S.objs[cur]=q}
+ draw()};
+const smooth=p=>{for(let r=0;r<3;r++)p=p.map((q,i)=>i&&i<p.length-1?[(p[i-1][0]+q[0]*2+p[i+1][0])/4,(p[i-1][1]+q[1]*2+p[i+1][1])/4]:q);return p.map(q=>q.map(v=>Math.round(v*10)/10))};
+const up=e=>{pts.delete(e.pointerId);if(pin){if(pts.size<2)pin=null;act=null;return}if(!act)return;const o=S.objs[cur];
+ if(act.made){const b=bbox(o);if(Math.max(b[2],b[3])<18){S.objs.pop();cur=-1}else if(act.m==='draw')o.pts=smooth(o.pts);else if(act.m==='box'&&matchMedia('(pointer:fine)').matches)setTimeout(()=>{$('text').focus();$('text').select()})}
+ act=null;commit();draw()};
+sh.onpointerup=sh.onpointercancel=up;
+sh.addEventListener('wheel',e=>{e.preventDefault();const r=sh.getBoundingClientRect(),X=e.clientX-r.left-r.width/2,Y=e.clientY-r.top-r.height/2,k=Math.max(.5,Math.min(8,view.k*Math.exp(-e.deltaY/400))),f=k/view.k;view={k,x:X-(X-view.x)*f,y:Y-(Y-view.y)*f};draw()},{passive:false});
+
+// ---------- sheet controls
+const COL=['photo','#111111','#ffffff','#e4002b','#2447ff','#ffdc26','#0a8f4d','#ff7ac2'],NAME=['Photo','Black','White','Red','Blue','Yellow','Green','Pink'];
+$('sw').innerHTML=COL.map((c,i)=>`<button data-c="${c}" aria-label="${NAME[i]}" style="--c:${i?c:'conic-gradient(#b23a48,#f2d544,#4fa35a,#2c6e8f,#b23a48)'}"></button>`).join('')+'<label aria-label="Any colour"><input type="color" id="any" style="width:70px;height:70px;margin:-14px;padding:0;border:0"></label>';
+function set(k,v){O()[k]=v;S.def[k]=v;draw();save()}
+function ui(){const o=O();if(document.activeElement!==$('text'))$('text').value=o.text;for(const k of['size','track','lead','tum'])$(k).value=o[k];$('lead').disabled=S.objs[cur]?S.objs[cur].type==='line':tool!=='box';$('rep').setAttribute('aria-pressed',o.rep);
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));const p=$('what').value==='paper',c=p?S.paper:o.ink;document.querySelectorAll('[data-c]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c===c);b.hidden=p&&b.dataset.c==='photo'});
+ $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('del').disabled=$('dup').disabled=!S.objs[cur]}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;if(tool!=='move')cur=-1;ui();draw()});
+$('text').oninput=e=>set('text',e.target.value);$('text').onchange=commit;
+for(const k of['size','track','lead','tum']){$(k).oninput=e=>set(k,+e.target.value);$(k).onchange=commit}
+$('rep').onclick=()=>{set('rep',!O().rep);commit()};$('what').onchange=ui;
+const colour=c=>{if($('what').value==='paper'){S.paper=c;draw()}else set('ink',c)};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{colour(b.dataset.c);commit()});$('any').oninput=e=>colour(e.target.value);$('any').onchange=commit;
+$('undo').onclick=()=>time(hist,fut);$('redo').onclick=()=>time(fut,hist);
+$('del').onclick=()=>{if(S.objs[cur]){S.objs.splice(cur,1);cur=-1;commit();draw()}};
+$('dup').onclick=()=>{const o=S.objs[cur];if(!o)return;const q=JSON.parse(JSON.stringify(o));if(q.type==='box'){q.x+=40;q.y+=40}else q.pts.forEach(p=>{p[0]+=40;p[1]+=40});S.objs.push(q);cur=S.objs.length-1;tool='move';commit();draw()};
+$('fit').onclick=()=>{view={x:0,y:0,k:1};draw()};$('new').onclick=()=>{S.objs=[];cur=-1;commit();draw()};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?time(fut,hist):time(hist,fut)}else if(S.objs[cur]&&/^(Delete|Backspace)$/.test(e.key)){e.preventDefault();$('del').click()}else if(S.objs[cur]&&e.key.length===1&&e.key!==' '&&!e.ctrlKey&&!e.metaKey)$('text').focus()});
+const show=v=>{document.body.dataset.v=v;$('tP').setAttribute('aria-selected',v==='p');$('tT').setAttribute('aria-selected',v==='t');if(seg){drawPic();draw()}};
+$('tP').onclick=()=>show('p');$('tT').onclick=()=>show('t');
+
+// ---------- saving files
+const need=new Map,script=u=>{if(!need.has(u))need.set(u,new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>{need.delete(u);j(new Error('load'))};document.head.append(s)}));return need.get(u)};
+let dl;
+async function give(btn,filename,fn){const t=btn.textContent;btn.disabled=true;let m;try{const data=await fn();await dl.save({filename,data});m='Saved'}catch(e){m=e?.code==='declined'?t:'Could not save'}btn.textContent=m;setTimeout(()=>{btn.textContent=t;btn.disabled=false},1600)}
+function svg(){const used=new Map,n=v=>Math.round(v*1000)/1000,photoUsed=S.objs.some(o=>o.ink==='photo');let body='';
+ S.objs.forEach(o=>{body+=`<g${o.ink==='photo'?'':` fill="${o.ink}"`}>`;place(o).forEach(p=>{const g=p.g;if(!used.has(g))used.set(g,'g'+used.size);const t=`translate(${n(p.x)} ${n(p.y)}) rotate(${n(p.a*180/Math.PI)}) translate(${n(-g.w*p.k/2)} ${n(p.dy)}) scale(${n(p.k*1000)/1000})`;
+   body+=o.ink==='photo'?`<g transform="${t}"><g clip-path="url(#${used.get(g)})"><use href="#photo" transform="translate(${n(g.pic[0])} ${n(g.pic[1])}) scale(${n(g.pic[2])})"/></g></g>`:`<path transform="${t}" d="${g.d}"/>`});body+='</g>'});
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${photoUsed?`<image id="photo" width="${seg.w}" height="${seg.h}" preserveAspectRatio="none" href="${photo.toDataURL('image/jpeg',.88)}"/>`:''}${[...used].map(([g,i])=>`<clipPath id="${i}"><path d="${g.d}"/></clipPath>`).join('')}</defs><rect width="${W}" height="${H}" fill="${S.paper}"/>${body}</svg>`}
+async function otf(){await script('https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js');const T=opentype,gl=[new T.Glyph({name:'.notdef',advanceWidth:500,path:new T.Path}),new T.Glyph({name:'space',unicode:32,advanceWidth:300,path:new T.Path})],B=22;
+ const list=new Set(chars());chars().forEach(c=>{for(const v of[c.toLowerCase(),c.toUpperCase()])if([...v].length===1)list.add(v)});
+ [...list].sort((a,b)=>a.codePointAt(0)-b.codePointAt(0)).forEach(c=>{const g=glyph(c);if(!g)return;const p=new T.Path;for(const[,m,a]of g.d.matchAll(/([MLQZ])([^MLQZ]*)/g)){const v=a.trim().split(/\s+/).map(Number);if(m==='M')p.moveTo(v[0]+B,-v[1]);if(m==='L')p.lineTo(v[0]+B,-v[1]);if(m==='Q')p.quadTo(v[0]+B,-v[1],v[2]+B,-v[3]);if(m==='Z')p.close()}
+  const u=c.codePointAt(0);gl.push(new T.Glyph({name:'uni'+u.toString(16).toUpperCase().padStart(4,'0'),unicode:u,advanceWidth:Math.round(g.w+B*2),path:p}))});
+ return new T.Font({familyName:'Photo Fracture',styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-250,glyphs:gl}).toArrayBuffer()}
+const png=()=>new Promise(r=>{const c=mk(W*2.4,H*2.4),x=c.getContext('2d');x.scale(2.4,2.4);x.fillStyle=S.paper;x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';S.objs.forEach(o=>paint(x,o));c.toBlob(r,'image/png')});
+$('xF').onclick=e=>give(e.currentTarget,'photo-fracture.otf',otf);$('xP').onclick=e=>give(e.currentTarget,'photo-fracture.png',png);$('xS').onclick=e=>give(e.currentTarget,'photo-fracture.svg',svg);
+for(const i of['xF','xP','xS'])$(i).hidden=true;
+window.claude?.use?.('downloads').then(d=>{if(d){dl=d;for(const i of['xF','xP','xS'])$(i).hidden=false}}).catch(()=>{});
+
+// ---------- start
+const ro=new ResizeObserver(()=>{if(seg){draw()}});ro.observe($('stage'));let pw=0;const rp=new ResizeObserver(()=>{const w=$('pic').clientWidth;if(seg&&w&&w!==pw){pw=w;drawPic()}});rp.observe($('pic'));
+show('p');ui();
+(async()=>{if(S.photo)try{const i=await loadImg(S.photo);photo=shrink(i,i.naturalWidth,i.naturalHeight,1400)}catch(e){S.photo=null}if(!photo)photo=sample();make(true)})();
+document.fonts?.ready.then(()=>seg&&S.map&&drawPic());
+}
+</script></body></html>
