@@ -14,25 +14,25 @@
   "artworks": [
     {
       "code": "ML-01",
-      "title": "Photo Fracture Font",
-      "year": "2026",
       "dimensions": "HTML, CSS, Javascript",
-      "medium": "Space speaks a language of its own",
-      "image": "images/photo-wingdings.png",
       "imageAlt": "Photo Wingdings",
       "note": "Upload an image to fracture it into pieces to form a new alphabet. Type, draw, create.",
-      "file": "artworks/photo-fracture-font.html"
+      "medium": "Space speaks a language of its own",
+      "title": "Photo Fracture Font",
+      "image": "images/photo-wingdings.png",
+      "file": "artworks/photo-fracture-font.html",
+      "year": "2026"
     },
     {
       "code": "ML-02",
-      "title": "Visual Free Association",
-      "year": "2026",
       "dimensions": "HTML, CSS, Javascript",
-      "medium": "Oil & brushed steel leaf on Belgian linen",
-      "image": " images/visual-free-association.png",
       "imageAlt": "Visual Free Association",
       "note": "Tap an image to branch from it. Adjust visual similarity, backtrack, or take a wider view of the branching associations.",
-      "file": "artworks/visual-free-association.html"
+      "medium": "Oil & brushed steel leaf on Belgian linen",
+      "title": "Visual Free Association",
+      "image": " images/visual-free-association.png",
+      "file": "artworks/visual-free-association.html",
+      "year": "2026"
     }
   ]
 }
