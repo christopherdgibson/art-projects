@@ -1,6 +1,7 @@
 backend:
   name: github
   repo: christopherdgibson/art-projects
+  base_url: https://art-projects-oauth.christopher-d-gibson1.workers.dev)
   branch: main
 
 local_backend: true
