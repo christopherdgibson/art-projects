@@ -1017,12 +1017,17 @@
 
       function createArtworkImage(art, className) {
         const img = document.createElement('img');
+        const a = document.createElement('a');
+        a.href = art.file;
+        a.setAttribute('target', '_blank');
+        a.setAttribute('title', `Click to explore ${art.title}`);
         img.src = art.image || '';
         img.alt = art.imageAlt || art.title || 'Artwork';
         img.className = className;
         img.loading = 'lazy';
         img.addEventListener('load', drawCanvas, { once: true });
-        return img;
+        a.appendChild(img);
+        return a;
       }
 
       function openLightbox(index) {
@@ -1069,6 +1074,7 @@
           artBtn.className = 'art-card';
           artBtn.href = art.file;
           artBtn.setAttribute('target', '_blank');
+          artBtn.setAttribute('title', `Click to explore ${art.title}`);
           artBtn.setAttribute('aria-label', `Open ${art.title || 'artwork'}`);
 
           const mediaWrap = document.createElement('div');
