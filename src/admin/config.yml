@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: arcimboldo666/art-projects
+  repo: christopherdgibson/art-projects
   base_url: https://art-projects-oauth.christopher-d-gibson1.workers.dev
   branch: main
 
