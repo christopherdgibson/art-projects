@@ -1226,13 +1226,14 @@
       });
 
       (async function loadSiteData() {
+        const dataPath = 'site.json';
         try {
-          const res = await fetch('data/site.json', { cache: 'no-store' });
+          const res = await fetch(dataPath, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           applySiteData(data);
         } catch (err) {
-          console.error('Could not load data/site.json:', err);
+          console.error(`Could not load ${dataPath}:`, err);
         }
       })();
     })();

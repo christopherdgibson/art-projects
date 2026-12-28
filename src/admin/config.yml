@@ -16,7 +16,7 @@ collections:
     files:
       - name: "site"
         label: "Home Page & Artworks"
-        file: "src/data/site.json"
+        file: "src/site.json"
         fields:
           - { name: "name", label: "Artist / Site Name", widget: "string" }
           - { name: "subtitle", label: "Subtitle", widget: "string", required: false }
@@ -48,6 +48,6 @@ collections:
                 label: "Standalone HTML File"
                 widget: "file"
                 required: false
-                media_folder: "../artworks"
-                public_folder: "artworks"
+                media_folder: ""
+                public_folder: ""
               - { name: "note", label: "Notes / Description", widget: "text", required: false }

@@ -20,7 +20,7 @@
       "medium": "Space speaks a language of its own",
       "title": "Photo Fracture Font",
       "image": "images/photo-wingdings.png",
-      "file": "artworks/photo-fracture-font.html",
+      "file": "photo-fracture-font.html",
       "year": "2026"
     },
     {
@@ -28,10 +28,10 @@
       "dimensions": "HTML, CSS, Javascript",
       "imageAlt": "Visual Free Association",
       "note": "Tap an image to branch from it. Adjust visual similarity, backtrack, or take a wider view of the branching associations.",
-      "medium": "Oil & brushed steel leaf on Belgian linen",
+      "medium": "A newtork of associations traced through space",
       "title": "Visual Free Association",
-      "image": " images/visual-free-association.png",
-      "file": "artworks/visual-free-association.html",
+      "image": "images/visual-free-association.png",
+      "file": "visual-free-association.html",
       "year": "2026"
     }
   ]
